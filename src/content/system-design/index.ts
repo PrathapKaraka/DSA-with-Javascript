@@ -7,16 +7,16 @@ export const systemDesignArchitectureModule: Module = {
   subModules: [
     {
       id: 'sys-design-foundations',
-      title: 'Frontend System Design Foundations',
+      title: 'Frontend System Design Framework',
       difficulty: 'Hard',
       tags: ['System Design', 'Architecture', '5+ YOE', 'Staff Engineer'],
       sections: [
         {
-          heading: 'Frontend System Design Framework (RADIO Framework)',
+          heading: 'Frontend System Design Framework (RADIO)',
           content: [
             '# Frontend System Design Framework',
             '',
-            'In senior/staff frontend interviews (Google, Meta, Amazon, Netflix), system design questions are evaluated using structured frameworks like **RADIO**:',
+            'In senior/staff frontend interviews (Google, Meta, Netflix), system design problems are evaluated using structured frameworks like **RADIO**:',
             '',
             '1. **R - Requirements Exploration**: Clarify functional vs non-functional requirements (device targets, offline support, peak traffic, latency SLAs).',
             '2. **A - Architecture & Data Flow**: Component tree, Data flow (Unidirectional vs Bidirectional), Client-Server boundary, API schemas (REST, GraphQL, gRPC-Web).',
@@ -24,111 +24,104 @@ export const systemDesignArchitectureModule: Module = {
             '4. **I - Interface / API Contracts**: Component Props interface, REST endpoints, WebSocket payloads, Error handling schemas.',
             '5. **O - Optimization & Performance**: Code-splitting, Virtualization, Rendering strategies (SSR, SSG, ISR, Streaming), Caching layers.'
           ].join('\n')
-        },
-        {
-          heading: 'Designing an Infinite Scroll Newsfeed System',
-          content: 'Here is how to design a high-throughput infinite scroll feed (e.g. LinkedIn / Facebook Feed) at scale:',
-          codeExample: [
-            '// High-Performance Virtualized Feed Manager with IntersectionObserver',
-            'class InfiniteFeedManager {',
-            '  constructor(fetchBatchFn, batchSize = 20) {',
-            '    this.fetchBatchFn = fetchBatchFn;',
-            '    this.batchSize = batchSize;',
-            '    this.items = [];',
-            '    this.page = 1;',
-            '    this.isLoading = false;',
-            '    this.hasMore = true;',
-            '  }',
-            '',
-            '  async loadNextBatch() {',
-            '    if (this.isLoading || !this.hasMore) return;',
-            '    this.isLoading = true;',
-            '    try {',
-            '      const newItems = await this.fetchBatchFn(this.page, this.batchSize);',
-            '      if (newItems.length < this.batchSize) this.hasMore = false;',
-            '      this.items = [...this.items, ...newItems];',
-            '      this.page++;',
-            '      console.log("Loaded batch:", newItems.length, "items. Total:", this.items.length);',
-            '      return this.items;',
-            '    } catch (err) {',
-            '      console.error("Failed to load feed batch:", err);',
-            '    } finally {',
-            '      this.isLoading = false;',
-            '    }',
-            '  }',
-            '}',
-            '',
-            '// Test simulated API load',
-            'const feed = new InfiniteFeedManager((page, limit) => {',
-            '  return new Promise(resolve => {',
-            '    setTimeout(() => {',
-            '      resolve(Array.from({ length: limit }, (_, i) => ({ id: (page - 1) * limit + i + 1, text: "Post #" + ((page - 1) * limit + i + 1) })));',
-            '    }, 300);',
-            '  });',
-            '});',
-            '',
-            'feed.loadNextBatch().then(() => feed.loadNextBatch());'
-          ].join('\n')
-        }
-      ],
-      quiz: [
-        {
-          id: 'sys-q1',
-          question: 'In Frontend System Design, what is the primary benefit of normalizing client-side state (e.g., storing entities by ID)?',
-          options: [
-            'It decreases CSS bundle size',
-            'It prevents duplicate data inconsistencies across multiple UI components when an entity updates',
-            'It replaces the need for HTTPS',
-            'It automatically creates service workers'
-          ],
-          correctAnswer: 1,
-          explanation: 'Normalizing state ensures a single source of truth for each entity ID, preventing UI desynchronization when an item is edited or updated.'
         }
       ]
     },
     {
-      id: 'sys-performance-vitals',
-      title: 'Web Vitals & Performance Engineering',
+      id: 'sys-design-collaborative-doc',
+      title: 'Design Google Docs / Figma Collaborative Canvas',
       difficulty: 'Hard',
-      tags: ['Core Web Vitals', 'LCP', 'INP', 'CLS', 'Performance'],
+      tags: ['System Design', 'WebSockets', 'CRDT', 'Operational Transformation', 'Figma'],
       sections: [
         {
-          heading: 'Core Web Vitals Metric Deep Dive',
+          heading: 'Collaborative Real-Time Canvas / Document Architecture',
           content: [
-            '# Core Web Vitals & Critical Rendering Path',
+            '# Designing a Real-Time Collaborative Canvas / Doc Editor',
             '',
-            'Google Core Web Vitals determine SEO ranking and user experience metrics:',
+            '### 1. Requirements',
+            '- Multi-user real-time cursor tracking & concurrent typing.',
+            '- Conflict resolution without data corruption.',
+            '- Offline editing mode with automatic re-syncing upon network recovery.',
             '',
-            '| Metric | Good Threshold | What it Measures | Optimization Strategy |',
-            '|--------|----------------|-------------------|-----------------------|',
-            '| **LCP** (Largest Contentful Paint) | $\\le 2.5s$ | Loading performance | Preload main hero image, inline critical CSS, CDN edge caching |',
-            '| **INP** (Interaction to Next Paint) | $\\le 200ms$ | Responsiveness | Break long tasks with `requestIdleCallback` / Web Workers |',
-            '| **CLS** (Cumulative Layout Shift) | $\\le 0.1$ | Visual stability | Set explicit width/height on images & reserved layout skeletons |'
+            '### 2. Conflict Resolution: OT vs CRDT',
+            '- **Operational Transformation (OT)** (Google Docs): Requires a central server to order operations.',
+            '- **Conflict-free Replicated Data Types (CRDT)** (Figma/Yjs): Peer-to-peer or server-assisted math structures where updates commute automatically.',
+            '',
+            '### 3. Rendering Engine: HTML DOM vs Canvas / WebGL',
+            '- DOM elements fail at $> 10,000$ active nodes due to layout reflow.',
+            '- **Figma Strategy**: Custom C++ WebAssembly engine rendering directly to `<canvas>` via WebGL.'
           ].join('\n')
         },
         {
-          heading: 'Long Task Scheduling Strategy',
-          content: 'Breaking heavy CPU computations into non-blocking chunks using `setTimeout` yield or `scheduler.yield()`:',
+          heading: 'Undo / Redo Stack with Command Pattern',
+          content: 'Here is a production Command Pattern implementation for infinite Undo/Redo stacks in complex UIs:',
           codeExample: [
-            '// Yielding main thread execution to keep UI responsive (Low INP)',
-            'async function processHeavyDataInYield(items, processItemFn) {',
-            '  const yieldToMain = () => new Promise(resolve => setTimeout(resolve, 0));',
-            '  let lastYieldTime = performance.now();',
-            '',
-            '  for (let i = 0; i < items.length; i++) {',
-            '    processItemFn(items[i]);',
-            '',
-            '    // Yield if working for more than 16ms (1 frame @ 60fps)',
-            '    if (performance.now() - lastYieldTime > 16) {',
-            '      console.log("Yielding main thread at item index:", i);',
-            '      await yieldToMain();',
-            '      lastYieldTime = performance.now();',
-            '    }',
+            '// Undo / Redo Command History Engine for Canvas / Rich Text Editors',
+            'class CommandHistory {',
+            '  constructor() {',
+            '    this.undoStack = [];',
+            '    this.redoStack = [];',
             '  }',
-            '  console.log("Finished processing all items without blocking UI!");',
+            '',
+            '  execute(command) {',
+            '    command.execute();',
+            '    this.undoStack.push(command);',
+            '    this.redoStack = []; // Clear redo stack on new action',
+            '    console.log("Executed action:", command.name);',
+            '  }',
+            '',
+            '  undo() {',
+            '    if (this.undoStack.length === 0) return;',
+            '    const command = this.undoStack.pop();',
+            '    command.undo();',
+            '    this.redoStack.push(command);',
+            '    console.log("Undid action:", command.name);',
+            '  }',
+            '',
+            '  redo() {',
+            '    if (this.redoStack.length === 0) return;',
+            '    const command = this.redoStack.pop();',
+            '    command.execute();',
+            '    this.undoStack.push(command);',
+            '    console.log("Redid action:", command.name);',
+            '  }',
             '}',
             '',
-            'processHeavyDataInYield(Array.from({ length: 50000 }, (_, i) => i), (val) => Math.sqrt(val));'
+            '// Test canvas shape action',
+            'const history = new CommandHistory();',
+            'let canvasState = [];',
+            '',
+            'const addRectCommand = {',
+            '  name: "Add Rectangle",',
+            '  execute: () => { canvasState.push("Rectangle"); },',
+            '  undo: () => { canvasState.pop(); }',
+            '};',
+            '',
+            'history.execute(addRectCommand);',
+            'console.log("Canvas:", canvasState); // ["Rectangle"]',
+            'history.undo();',
+            'console.log("Canvas after undo:", canvasState); // []',
+            'history.redo();',
+            'console.log("Canvas after redo:", canvasState); // ["Rectangle"]'
+          ].join('\n')
+        }
+      ]
+    },
+    {
+      id: 'sys-design-netflix-streaming',
+      title: 'Design Netflix Video Player & Streaming Platform',
+      difficulty: 'Hard',
+      tags: ['System Design', 'HLS', 'DASH', 'Video Streaming', 'Netflix'],
+      sections: [
+        {
+          heading: 'Video Streaming Architecture (HLS / DASH)',
+          content: [
+            '# Designing a Video Streaming Platform (Netflix / YouTube)',
+            '',
+            '### Key Technical Components:',
+            '1. **Transcoding & Chunking**: Video files are split into small 2-6 second chunks (`.ts` or `.m4s`) at multiple resolutions (360p, 720p, 1080p, 4K).',
+            '2. **Adaptive Bitrate Streaming (ABR)**: Video player dynamically measures bandwidth throughput and switches video chunk quality seamlessly without buffering.',
+            '3. **CDN Edge Prefetching**: Prefetch next 3 video chunks in background via `<link rel="preload">` or HTML5 `MediaSource` API buffer.'
           ].join('\n')
         }
       ]
@@ -136,32 +129,34 @@ export const systemDesignArchitectureModule: Module = {
   ]
 };
 
-export const systemDesignSecurityModule: Module = {
-  id: 'sys-security',
-  title: 'Web Security & Resiliency',
-  icon: '🛡️',
+export const systemDesignBrowserModule: Module = {
+  id: 'sys-browser-v8',
+  title: 'V8 Engine & Memory Profiling',
+  icon: '⚡',
   subModules: [
     {
-      id: 'sys-security-auth',
-      title: 'Web Security, OAuth2 & CSP',
+      id: 'sys-v8-gc-memory',
+      title: 'V8 Architecture, GC & Memory Leaks',
       difficulty: 'Hard',
-      tags: ['Security', 'XSS', 'CSRF', 'OAuth2', 'JWT'],
+      tags: ['V8 Engine', 'Garbage Collection', 'Memory Leaks', 'Performance'],
       sections: [
         {
-          heading: 'Security Threats & Defense in Depth',
+          heading: 'V8 Internals & Garbage Collection Mechanics',
           content: [
-            '# Modern Web Security Architecture',
+            '# V8 Engine Architecture & Garbage Collection',
             '',
-            '### 1. Cross-Site Scripting (XSS)',
-            '- **Stored vs Reflected vs DOM XSS**.',
-            '- **Defense**: HTML entity encoding, React auto-escaping, Content Security Policy (`Content-Security-Policy: default-src \'self\'`).',
+            '### 1. Ignition Interpreter & TurboFan JIT Compiler',
+            '- V8 parses JS into Abstract Syntax Tree (AST), then **Ignition** generates bytecode.',
+            '- Frequently called "hot functions" are passed to **TurboFan** which compiles them directly to optimized Machine Code.',
             '',
-            '### 2. Cross-Site Request Forgery (CSRF)',
-            '- **Defense**: `SameSite=Strict` or `SameSite=Lax` cookies, Anti-CSRF Token headers (`X-CSRF-Token`).',
+            '### 2. Generational Garbage Collection',
+            '- **Young Generation (Scavenger)**: Small memory space for short-lived objects. Uses fast Cheney\'s copying algorithm.',
+            '- **Old Generation (Mark-Sweep-Compact)**: Memory space for surviving long-lived objects.',
             '',
-            '### 3. Authentication Storage (JWT vs HttpOnly Cookies)',
-            '- **LocalStorage**: Vulnerable to XSS token theft.',
-            '- **HttpOnly + Secure + SameSite Cookies**: Recommended for storing auth tokens safely against JavaScript access.'
+            '### 3. Common Memory Leaks in JavaScript Applications',
+            '1. **Uncleared Timers / Intervals**: `setInterval` holding closures of large outer scope objects.',
+            '2. **Detached DOM Nodes**: Keeping JS object references to DOM elements removed from document.',
+            '3. **Forgotten Event Listeners**: `window.addEventListener` without corresponding `removeEventListener` on component unmount.'
           ].join('\n')
         }
       ]
@@ -171,5 +166,5 @@ export const systemDesignSecurityModule: Module = {
 
 export const systemDesignModules: Module[] = [
   systemDesignArchitectureModule,
-  systemDesignSecurityModule,
+  systemDesignBrowserModule,
 ];

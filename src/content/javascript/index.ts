@@ -5,6 +5,7 @@ import { jsAsyncBasics, jsPromises, jsAsyncAwait } from './async';
 import { jsES6Features, jsModulesSubmodule } from './es6-features';
 import { jsDom, jsEvents } from './dom-events';
 import {
+  jsPolyfills,
   jsInterviewConcepts,
   jsCodingProblems,
   jsAdvancedTopics,
@@ -56,6 +57,7 @@ export const jsInterviewModule: Module = {
   title: 'Interview Preparation',
   icon: '🎓',
   subModules: [
+    jsPolyfills,
     jsInterviewConcepts,
     jsCodingProblems,
     jsAdvancedTopics,
