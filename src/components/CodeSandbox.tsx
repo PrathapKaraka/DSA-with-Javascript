@@ -48,6 +48,11 @@ export const CodeSandbox: React.FC<CodeSandboxProps> = ({ initialCode }) => {
       },
     };
 
+    const mockContext = {
+      Provider: ({ children }: any) => children,
+      Consumer: ({ children }: any) => children,
+    };
+
     // Rich mock environment for React hooks & components
     const mockReactHooks = {
       useState: (initialVal: any) => {
@@ -70,10 +75,32 @@ export const CodeSandbox: React.FC<CodeSandboxProps> = ({ initialCode }) => {
           appendLog('warn', `[useEffect execution note]: ${e.message}`);
         }
       },
+      useLayoutEffect: (cb: Function) => mockReactHooks.useEffect(cb),
       useRef: (initial: any) => ({ current: initial }),
       useCallback: (fn: Function) => fn,
       useMemo: (fn: Function) => fn(),
-      useReducer: (reducer: Function, initial: any) => [initial, () => {}]
+      useReducer: (reducer: Function, initial: any) => [initial, () => {}],
+      createContext: () => mockContext,
+      useContext: () => ({}),
+      useTransition: () => [false, (cb: Function) => cb()],
+      useDeferredValue: (val: any) => val,
+      useId: () => ':r0:',
+    };
+
+    const mockPropTypes = {
+      string: { isRequired: true },
+      number: { isRequired: true },
+      func: { isRequired: true },
+      array: { isRequired: true },
+      object: { isRequired: true },
+      node: { isRequired: true },
+      element: { isRequired: true },
+      bool: { isRequired: true },
+    };
+
+    const mockReactDOM = {
+      createPortal: (children: any) => '[React Portal UI]',
+      render: () => {},
     };
 
     class MockComponent {
@@ -95,12 +122,14 @@ export const CodeSandbox: React.FC<CodeSandboxProps> = ({ initialCode }) => {
     const mockReact = {
       Component: MockComponent,
       createElement: (type: any, props: any, ...children: any[]) => '[JSX Element]',
+      createContext: mockReactHooks.createContext,
       useState: mockReactHooks.useState,
       useEffect: mockReactHooks.useEffect,
       useRef: mockReactHooks.useRef,
       useCallback: mockReactHooks.useCallback,
       useMemo: mockReactHooks.useMemo,
       useReducer: mockReactHooks.useReducer,
+      memo: (comp: any) => comp,
     };
 
     // 1. Strip top-level import & export statements
@@ -110,27 +139,19 @@ export const CodeSandbox: React.FC<CodeSandboxProps> = ({ initialCode }) => {
       .replace(/^\s*export\s+default\s+/gm, '')
       .replace(/^\s*export\s+/gm, '');
 
-    // 2. Disambiguate duplicate component declarations in single snippet
-    const declaredNames = new Set<string>();
-    executableCode = executableCode.replace(
-      /(function|class)\s+([A-Z][A-Za-z0-9_]*)/g,
-      (match, type, name) => {
-        if (declaredNames.has(name)) {
-          const newName = `${name}_${declaredNames.size + 1}`;
-          return `${type} ${newName}`;
-        }
-        declaredNames.add(name);
-        return `${type} ${name}`;
-      }
-    );
+    // 2. Clean template literal backslash escapes
+    executableCode = executableCode
+      .replace(/\\`/g, '`')
+      .replace(/\\\$/g, '$')
+      .replace(/\\$/gm, '');
 
-    // 3. Parenthetical Balancing Parser to cleanly replace multi-line return ( ... ) containing JSX
+    // 3. Parenthetical Balancing Parser for multi-line return ( ... ) containing JSX
     const replaceJsxReturns = (src: string) => {
       let result = src;
       let idx = result.indexOf('return (');
       while (idx !== -1) {
         let parenDepth = 0;
-        const startParen = idx + 7; // Index of '(' after 'return'
+        const startParen = idx + 7;
         let endParen = -1;
 
         for (let i = startParen; i < result.length; i++) {
@@ -150,7 +171,6 @@ export const CodeSandbox: React.FC<CodeSandboxProps> = ({ initialCode }) => {
             let afterEnd = endParen + 1;
             if (result[afterEnd] === ';') afterEnd++;
             result = result.substring(0, idx) + 'return "[Rendered Component UI (JSX)]";' + result.substring(afterEnd);
-            // Search again from idx
             idx = result.indexOf('return (', idx + 1);
             continue;
           }
@@ -158,20 +178,60 @@ export const CodeSandbox: React.FC<CodeSandboxProps> = ({ initialCode }) => {
         idx = result.indexOf('return (', idx + 1);
       }
 
-      // Also handle single-line return <div... />;
       result = result.replace(/return\s+<[A-Za-z0-9_.]+(?:\s+[^>]*?)?(?:\/>|>[\s\S]*?<\/[A-Za-z0-9_.]+>);?/g, 'return "[Rendered Component UI (JSX)]";');
-
       return result;
     };
 
     executableCode = replaceJsxReturns(executableCode);
 
-    // 4. Transform any remaining inline JSX tags (e.g. <div...>) to harmless strings
-    executableCode = executableCode
-      .replace(/<[A-Za-z0-9_.]+(?:\s+[^>]*?)?\/>/g, '"[JSX Element]"')
-      .replace(/<([A-Za-z0-9_.]+)(?:\s+[^>]*?)?>[\s\S]*?<\/\1>/g, '"[JSX Element]"');
+    // 4. Index-based paired tag cleaner for all JSX elements anywhere in the snippet
+    const cleanJsxTags = (src: string) => {
+      let str = src.replace(/\{\/\*[\s\S]*?\*\/\}/g, '');
+      str = str.replace(/<>/g, '"[JSX Fragment]"').replace(/<\/>/g, '');
+      str = str.replace(/<[A-Za-z][A-Za-z0-9_.]*(?:\s+[^>]*?)?\/>/g, '"[JSX Element]"');
 
-    // 5. Auto-detect & auto-invoke all component functions/classes
+      let iterations = 0;
+      while (iterations < 15) {
+        let replacedAny = false;
+        const re = /<([A-Za-z][A-Za-z0-9_.]*)(?:\s+[^>]*?)?>/g;
+        let match: RegExpExecArray | null;
+        while ((match = re.exec(str)) !== null) {
+          const tagName = match[1];
+          const startIdx = match.index;
+          const closeTag = `</${tagName}>`;
+          const endIdx = str.indexOf(closeTag, startIdx);
+          if (endIdx !== -1) {
+            str = str.substring(0, startIdx) + '"[JSX Element]"' + str.substring(endIdx + closeTag.length);
+            replacedAny = true;
+            break;
+          }
+        }
+        if (!replacedAny) break;
+        iterations++;
+      }
+
+      str = str.replace(/<[A-Za-z][A-Za-z0-9_.]*(?:\s+[^>]*?)?>/g, '"[JSX Element]"');
+      str = str.replace(/<\/[A-Za-z][A-Za-z0-9_.]*>/g, '');
+      return str;
+    };
+
+    executableCode = cleanJsxTags(executableCode);
+
+    // 5. Disambiguate duplicate component declarations in single snippet
+    const declaredNames = new Set<string>();
+    executableCode = executableCode.replace(
+      /(function|class)\s+([A-Z][A-Za-z0-9_]*)/g,
+      (match, type, name) => {
+        if (declaredNames.has(name)) {
+          const newName = `${name}_${declaredNames.size + 1}`;
+          return `${type} ${newName}`;
+        }
+        declaredNames.add(name);
+        return `${type} ${name}`;
+      }
+    );
+
+    // 6. Auto-detect & auto-invoke all component functions/classes
     const componentMatches = Array.from(executableCode.matchAll(/(?:function|class)\s+([A-Z][A-Za-z0-9_]*)/g));
     const componentNames = Array.from(new Set(componentMatches.map((m) => m[1])));
 
@@ -188,24 +248,40 @@ export const CodeSandbox: React.FC<CodeSandboxProps> = ({ initialCode }) => {
       const runFn = new AsyncFunction(
         'console',
         'React',
+        'ReactDOM',
+        'PropTypes',
         'useState',
         'useEffect',
+        'useLayoutEffect',
         'useRef',
         'useCallback',
         'useMemo',
         'useReducer',
+        'createContext',
+        'useContext',
+        'useTransition',
+        'useDeferredValue',
+        'useId',
         executableCode
       );
 
       const result = await runFn(
         customConsole,
         mockReact,
+        mockReactDOM,
+        mockPropTypes,
         mockReactHooks.useState,
         mockReactHooks.useEffect,
+        mockReactHooks.useLayoutEffect,
         mockReactHooks.useRef,
         mockReactHooks.useCallback,
         mockReactHooks.useMemo,
-        mockReactHooks.useReducer
+        mockReactHooks.useReducer,
+        mockReactHooks.createContext,
+        mockReactHooks.useContext,
+        mockReactHooks.useTransition,
+        mockReactHooks.useDeferredValue,
+        mockReactHooks.useId
       );
 
       const endTime = performance.now();
