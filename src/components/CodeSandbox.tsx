@@ -73,12 +73,29 @@ export const CodeSandbox: React.FC<CodeSandboxProps> = ({ initialCode }) => {
       useReducer: (reducer: Function, initial: any) => [initial, () => {}]
     };
 
-    // Strip top-level import & export statements that cause SyntaxError in raw Function evaluation
+    // Strip top-level import & export statements
     let executableCode = code
       .replace(/^\s*import\s+[\s\S]*?from\s+['"][^'"]+['"];?/gm, '')
       .replace(/^\s*import\s+['"][^'"]+['"];?/gm, '')
       .replace(/^\s*export\s+default\s+/gm, '')
       .replace(/^\s*export\s+/gm, '');
+
+    // Transform JSX markup into valid JS string expressions to avoid SyntaxError: Unexpected token '<'
+    const sanitizeJsx = (src: string) => {
+      let prev = '';
+      let current = src;
+      let iterations = 0;
+      while (current !== prev && iterations < 10) {
+        prev = current;
+        current = current
+          .replace(/<[A-Za-z0-9_.]+(?:\s+[^>]*?)?\/>/g, '"[JSX Element]"')
+          .replace(/<([A-Za-z0-9_.]+)(?:\s+[^>]*?)?>([\s\S]*?)<\/\1>/g, '"[JSX Element]"');
+        iterations++;
+      }
+      return current;
+    };
+
+    executableCode = sanitizeJsx(executableCode);
 
     try {
       const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
