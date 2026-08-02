@@ -4,6 +4,7 @@ import { jsObjects, jsArrays } from './objects-arrays';
 import { jsAsyncBasics, jsPromises, jsAsyncAwait } from './async';
 import { jsES6Features, jsModulesSubmodule } from './es6-features';
 import { jsDom, jsEvents } from './dom-events';
+import { jsSecurityAuth } from './security';
 import {
   jsPolyfills,
   jsInterviewConcepts,
@@ -52,6 +53,13 @@ export const jsDomEventsModule: Module = {
   subModules: [jsDom, jsEvents],
 };
 
+export const jsSecurityModule: Module = {
+  id: 'js-security-crypto',
+  title: 'Security, Auth & Cryptography',
+  icon: '🔐',
+  subModules: [jsSecurityAuth],
+};
+
 export const jsInterviewModule: Module = {
   id: 'js-interview',
   title: 'Interview Preparation',
@@ -76,5 +84,6 @@ export const javascriptModules: Module[] = [
   jsAsyncModule,
   jsES6Module,
   jsDomEventsModule,
+  jsSecurityModule,
   jsInterviewModule,
 ];
