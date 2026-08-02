@@ -53,12 +53,14 @@ export const jsPolyfills: SubModule = {
         '  });',
         '};',
         '',
-        '// Test Promise.myAll',
-        'Promise.myAll([',
+        '// Test Promise.myAll using await',
+        'console.log("Running Promise.myAll test...");',
+        'const res = await Promise.myAll([',
         '  Promise.resolve(10),',
         '  new Promise(r => setTimeout(() => r(20), 100)),',
         '  30',
-        ']).then(res => console.log("Promise.myAll Result:", res));'
+        ']);',
+        'console.log("Promise.myAll Result:", res);'
       ].join('\n')
     },
     {

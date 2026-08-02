@@ -19,62 +19,55 @@ export const CodeSandbox: React.FC<CodeSandboxProps> = ({ initialCode }) => {
     setExecutionTime(null);
   }, [initialCode]);
 
-  const handleRun = () => {
+  const handleRun = async () => {
     setIsRunning(true);
     setLogs([]);
-    const capturedLogs: { type: 'log' | 'error' | 'warn' | 'info'; text: string }[] = [];
-
-    // Custom console wrapper
-    const customConsole = {
-      log: (...args: any[]) => {
-        capturedLogs.push({
-          type: 'log',
-          text: args.map(arg => typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg)).join(' ')
-        });
-      },
-      error: (...args: any[]) => {
-        capturedLogs.push({
-          type: 'error',
-          text: args.map(arg => typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg)).join(' ')
-        });
-      },
-      warn: (...args: any[]) => {
-        capturedLogs.push({
-          type: 'warn',
-          text: args.map(arg => typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg)).join(' ')
-        });
-      },
-      info: (...args: any[]) => {
-        capturedLogs.push({
-          type: 'info',
-          text: args.map(arg => typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg)).join(' ')
-        });
-      }
-    };
-
+    setExecutionTime(null);
     const startTime = performance.now();
 
+    // Helper to dynamically update state for async & sync console outputs
+    const appendLog = (type: 'log' | 'error' | 'warn' | 'info', text: string) => {
+      setLogs((prev) => [...prev, { type, text }]);
+    };
+
+    const customConsole = {
+      log: (...args: any[]) => {
+        const text = args.map((arg) => (typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg))).join(' ');
+        appendLog('log', text);
+      },
+      error: (...args: any[]) => {
+        const text = args.map((arg) => (typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg))).join(' ');
+        appendLog('error', text);
+      },
+      warn: (...args: any[]) => {
+        const text = args.map((arg) => (typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg))).join(' ');
+        appendLog('warn', text);
+      },
+      info: (...args: any[]) => {
+        const text = args.map((arg) => (typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg))).join(' ');
+        appendLog('info', text);
+      },
+    };
+
     try {
-      // Execute in scoped function
-      const runFn = new Function('console', code);
-      const result = runFn(customConsole);
+      // Create Async Function Constructor to allow top-level await and async code
+      const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
+      const runFn = new AsyncFunction('console', code);
+      const result = await runFn(customConsole);
+
+      const endTime = performance.now();
+      setExecutionTime(Number((endTime - startTime).toFixed(2)));
+
       if (result !== undefined) {
-        capturedLogs.push({
-          type: 'info',
-          text: `▶ Return value: ${typeof result === 'object' ? JSON.stringify(result, null, 2) : String(result)}`
-        });
+        appendLog('info', `▶ Return value: ${typeof result === 'object' ? JSON.stringify(result, null, 2) : String(result)}`);
       }
     } catch (err: any) {
-      capturedLogs.push({
-        type: 'error',
-        text: `Runtime Error: ${err.message || String(err)}`
-      });
+      const endTime = performance.now();
+      setExecutionTime(Number((endTime - startTime).toFixed(2)));
+      appendLog('error', `Runtime Error: ${err.message || String(err)}`);
+    } finally {
+      setIsRunning(false);
     }
-
-    const endTime = performance.now();
-    setExecutionTime(Number((endTime - startTime).toFixed(2)));
-    setLogs(capturedLogs);
-    setIsRunning(false);
   };
 
   const handleReset = () => {
