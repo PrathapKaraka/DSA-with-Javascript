@@ -76,6 +76,33 @@ export const CodeSandbox: React.FC<CodeSandboxProps> = ({ initialCode }) => {
       useReducer: (reducer: Function, initial: any) => [initial, () => {}]
     };
 
+    class MockComponent {
+      props: any;
+      state: any;
+      constructor(props: any) {
+        this.props = props || {};
+        this.state = {};
+      }
+      setState(newState: any) {
+        this.state = typeof newState === 'function' ? newState(this.state) : { ...this.state, ...newState };
+        appendLog('log', `[Component setState] -> ${JSON.stringify(this.state)}`);
+      }
+      render() {
+        return '[Rendered Component UI (JSX)]';
+      }
+    }
+
+    const mockReact = {
+      Component: MockComponent,
+      createElement: (type: any, props: any, ...children: any[]) => '[JSX Element]',
+      useState: mockReactHooks.useState,
+      useEffect: mockReactHooks.useEffect,
+      useRef: mockReactHooks.useRef,
+      useCallback: mockReactHooks.useCallback,
+      useMemo: mockReactHooks.useMemo,
+      useReducer: mockReactHooks.useReducer,
+    };
+
     // 1. Strip top-level import & export statements
     let executableCode = code
       .replace(/^\s*import\s+[\s\S]*?from\s+['"][^'"]+['"];?/gm, '')
@@ -83,26 +110,38 @@ export const CodeSandbox: React.FC<CodeSandboxProps> = ({ initialCode }) => {
       .replace(/^\s*export\s+default\s+/gm, '')
       .replace(/^\s*export\s+/gm, '');
 
-    // 2. Transform return JSX statements (e.g. return ( <div>...</div> ); or return <div.../>;)
+    // 2. Disambiguate duplicate component declarations in single snippet
+    const declaredNames = new Set<string>();
     executableCode = executableCode.replace(
-      /return\s*\(?\s*<[\s\S]*?>\s*\)?;?/g,
-      'return "[Rendered Component UI (JSX)]";'
+      /(function|class)\s+([A-Z][A-Za-z0-9_]*)/g,
+      (match, type, name) => {
+        if (declaredNames.has(name)) {
+          const newName = `${name}_${declaredNames.size + 1}`;
+          return `${type} ${newName}`;
+        }
+        declaredNames.add(name);
+        return `${type} ${name}`;
+      }
     );
 
-    // 3. Transform any remaining inline JSX tags (e.g. <div...>) to harmless strings
+    // 3. Transform multi-line & single-line return JSX statements
+    executableCode = executableCode
+      .replace(/return\s*\(\s*<[\s\S]*?>\s*\);?/g, 'return "[Rendered Component UI (JSX)]";')
+      .replace(/return\s+<[\s\S]*?>;/g, 'return "[Rendered Component UI (JSX)]";');
+
+    // 4. Transform any remaining inline JSX tags
     executableCode = executableCode
       .replace(/<[A-Za-z0-9_.]+(?:\s+[^>]*?)?\/>/g, '"[JSX Element]"')
       .replace(/<([A-Za-z0-9_.]+)(?:\s+[^>]*?)?>[\s\S]*?<\/\1>/g, '"[JSX Element]"');
 
-    // 4. Auto-detect React component functions (Functions starting with a capital letter)
-    const componentMatches = Array.from(executableCode.matchAll(/function\s+([A-Z][A-Za-z0-9_]*)/g));
+    // 5. Auto-detect & auto-invoke all component functions/classes
+    const componentMatches = Array.from(executableCode.matchAll(/(?:function|class)\s+([A-Z][A-Za-z0-9_]*)/g));
     const componentNames = Array.from(new Set(componentMatches.map((m) => m[1])));
 
-    // Append auto-invocations for component functions at the bottom
     if (componentNames.length > 0) {
       let invocations = '\n\n// --- Auto-executing React Components ---\n';
       componentNames.forEach((name) => {
-        invocations += `if (typeof ${name} === 'function') { console.log("⚛️ [Component Render] <${name} />"); try { ${name}(); } catch (err) { console.error("Error in <${name} />:", err.message); } }\n`;
+        invocations += `if (typeof ${name} === 'function') { console.log("⚛️ [Component Render] <${name} />"); try { if (${name}.prototype && ${name}.prototype.render) { const inst = new ${name}({}); inst.render(); } else { ${name}(); } } catch (err) { console.error("Error in <${name} />:", err.message); } }\n`;
       });
       executableCode += invocations;
     }
@@ -111,6 +150,7 @@ export const CodeSandbox: React.FC<CodeSandboxProps> = ({ initialCode }) => {
       const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
       const runFn = new AsyncFunction(
         'console',
+        'React',
         'useState',
         'useEffect',
         'useRef',
@@ -122,6 +162,7 @@ export const CodeSandbox: React.FC<CodeSandboxProps> = ({ initialCode }) => {
 
       const result = await runFn(
         customConsole,
+        mockReact,
         mockReactHooks.useState,
         mockReactHooks.useEffect,
         mockReactHooks.useRef,
