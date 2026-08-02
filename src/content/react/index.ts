@@ -13,7 +13,7 @@ import {
   reactInterviewChallenges,
 } from './basics';
 import { reactHooks } from './hooks';
-import { reactAdvanced, reactAdvancedQuestions } from './advanced';
+import { reactAdvanced, reactAdvancedQuestions, reactStateManagement, reactMachineCoding } from './advanced';
 import { reactTrickyQuestions, reactCodingProblems } from './maang-tricky';
 
 export const react19ModernModule: SubModule = {
@@ -102,7 +102,7 @@ export const reactAdvancedModule: Module = {
   id: 'react-advanced',
   title: 'Advanced React & Architecture',
   icon: '🚀',
-  subModules: [react19ModernModule, reactAdvanced, reactAdvancedQuestions],
+  subModules: [react19ModernModule, reactStateManagement, reactMachineCoding, reactAdvanced, reactAdvancedQuestions],
 };
 
 export const reactInterviewModule: Module = {
