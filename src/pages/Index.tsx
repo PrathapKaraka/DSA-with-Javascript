@@ -83,9 +83,8 @@ const Index = () => {
                         Start Learning JavaScript <ArrowRight className="w-4 h-4 ml-2" />
                       </Button>
                       <Button
-                        variant="outline"
                         onClick={() => setIsSearchOpen(true)}
-                        className="border-white/30 text-white hover:bg-white/10 font-medium px-5 py-2.5 rounded-xl backdrop-blur-sm"
+                        className="bg-white/20 hover:bg-white/30 text-white font-semibold border border-white/40 px-5 py-2.5 rounded-xl backdrop-blur-md shadow-md transition-all flex items-center gap-2"
                       >
                         Quick Search (⌘K)
                       </Button>
