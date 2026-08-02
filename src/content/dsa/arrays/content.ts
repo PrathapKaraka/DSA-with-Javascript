@@ -35,7 +35,11 @@ Arrays are one of the most fundamental data structures in programming. They stor
   }
   
   return [-1, -1];
-}`
+}
+
+// Test Two Pointers
+const indices = twoSum([2, 7, 11, 15], 9);
+console.log("Two Sum Indices for target 9:", indices);`
   },
   {
     heading: 'Sliding Window Pattern',
@@ -52,7 +56,11 @@ Arrays are one of the most fundamental data structures in programming. They stor
   }
   
   return maxSum;
-}`
+}
+
+// Test Sliding Window
+const maxSub = maxSumSubarray([2, 1, 5, 1, 3, 2], 3);
+console.log("Max Sum Subarray (k=3):", maxSub);`
   },
   {
     heading: 'Practice Problems',

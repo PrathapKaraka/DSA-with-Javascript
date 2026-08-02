@@ -31,12 +31,22 @@ A **binary tree** is a hierarchical data structure where each node has at most t
     this.left = null;
     this.right = null;
   }
-}`
+}
+
+// Test TreeNode
+const root = new TreeNode(10);
+root.left = new TreeNode(5);
+root.right = new TreeNode(15);
+console.log("Root Node Created:", root.val, "Left:", root.left.val, "Right:", root.right.val);`
   },
   {
     heading: 'Tree Traversals',
     content: `Three main ways to traverse a binary tree.`,
-    codeExample: `// Inorder: Left -> Root -> Right
+    codeExample: `class TreeNode {
+  constructor(val) { this.val = val; this.left = null; this.right = null; }
+}
+
+// Inorder: Left -> Root -> Right
 function inorder(root, result = []) {
   if (root) {
     inorder(root.left, result);
@@ -64,7 +74,16 @@ function postorder(root, result = []) {
     result.push(root.val);
   }
   return result;
-}`
+}
+
+// Build sample tree: 20 -> (10, 30)
+const root = new TreeNode(20);
+root.left = new TreeNode(10);
+root.right = new TreeNode(30);
+
+console.log("Inorder Traversal:", inorder(root));
+console.log("Preorder Traversal:", preorder(root));
+console.log("Postorder Traversal:", postorder(root));`
   }
 ];
 
@@ -98,7 +117,11 @@ To avoid worst-case O(n) performance:
   {
     heading: 'BST Implementation',
     content: `A complete BST with insert and search operations.`,
-    codeExample: `class BST {
+    codeExample: `class TreeNode {
+  constructor(val) { this.val = val; this.left = null; this.right = null; }
+}
+
+class BST {
   constructor() {
     this.root = null;
   }
@@ -140,6 +163,12 @@ To avoid worst-case O(n) performance:
     }
     return null;
   }
-}`
+}
+
+// Test BST Operations
+const bst = new BST();
+bst.insert(50); bst.insert(30); bst.insert(70); bst.insert(20);
+console.log("Search 30 found:", bst.search(30) !== null);
+console.log("Search 99 found:", bst.search(99) !== null);`
   }
 ];

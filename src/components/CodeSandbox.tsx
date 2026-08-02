@@ -53,7 +53,6 @@ export const CodeSandbox: React.FC<CodeSandboxProps> = ({ initialCode }) => {
       Consumer: ({ children }: any) => children,
     };
 
-    // Rich mock environment for React hooks & components
     const mockReactHooks = {
       useState: (initialVal: any) => {
         let stateVal = typeof initialVal === 'function' ? initialVal() : initialVal;
@@ -217,12 +216,12 @@ export const CodeSandbox: React.FC<CodeSandboxProps> = ({ initialCode }) => {
 
     executableCode = cleanJsxTags(executableCode);
 
-    // 5. Disambiguate duplicate component declarations in single snippet
+    // 5. Disambiguate duplicate function/class declarations in single snippet
     const declaredNames = new Set<string>();
     executableCode = executableCode.replace(
-      /(function|class)\s+([A-Z][A-Za-z0-9_]*)/g,
+      /(function|class)\s+([a-zA-Z0-9_]+)/g,
       (match, type, name) => {
-        if (declaredNames.has(name)) {
+        if (declaredNames.has(name) && name !== 'console' && name !== 'undefined' && name !== 'null') {
           const newName = `${name}_${declaredNames.size + 1}`;
           return `${type} ${newName}`;
         }
@@ -231,16 +230,29 @@ export const CodeSandbox: React.FC<CodeSandboxProps> = ({ initialCode }) => {
       }
     );
 
-    // 6. Auto-detect & auto-invoke all component functions/classes
-    const componentMatches = Array.from(executableCode.matchAll(/(?:function|class)\s+([A-Z][A-Za-z0-9_]*)/g));
-    const componentNames = Array.from(new Set(componentMatches.map((m) => m[1])));
+    // 6. Auto-detect & auto-invoke all standalone functions (DSA functions & React components)
+    const functionMatches = Array.from(executableCode.matchAll(/(?:function\s+([a-zA-Z0-9_]+)|const\s+([a-zA-Z0-9_]+)\s*=\s*(?:function|\(.*?\)\s*=>|\([a-zA-Z0-9_,\s]*\)\s*=>))/g));
+    const allDeclaredFunctions = Array.from(new Set(functionMatches.map((m) => m[1] || m[2]).filter(Boolean)));
 
-    if (componentNames.length > 0) {
-      let invocations = '\n\n// --- Auto-executing React Components ---\n';
-      componentNames.forEach((name) => {
-        invocations += `if (typeof ${name} === 'function') { console.log("⚛️ [Component Render] <${name} />"); try { if (${name}.prototype && ${name}.prototype.render) { const inst = new ${name}({}); inst.render(); } else { ${name}(); } } catch (err) { console.error("Error in <${name} />:", err.message); } }\n`;
+    if (allDeclaredFunctions.length > 0) {
+      let autoInvocations = '\n\n// --- Auto-executing Functions for Playground Demonstration ---\n';
+      allDeclaredFunctions.forEach((name) => {
+        if (name === 'console' || name === 'React' || name === 'ReactDOM' || name.startsWith('mock')) return;
+
+        // Check if function name is already called in the original snippet code
+        const callRegex = new RegExp(`\\b${name}\\s*\\(`, 'g');
+        const matches = Array.from(code.matchAll(callRegex));
+        if (matches.length > 1) return; // Already explicitly invoked by the author
+
+        if (/^[A-Z]/.test(name)) {
+          // React Component
+          autoInvocations += `if (typeof ${name} === 'function') { console.log("⚛️ [Component Render] <${name} />"); try { if (${name}.prototype && ${name}.prototype.render) { const inst = new ${name}({}); inst.render(); } else { ${name}(); } } catch (err) {} }\n`;
+        } else {
+          // DSA / JS Function
+          autoInvocations += `if (typeof ${name} === 'function') { try { const res = ${name}([64, 34, 25, 12, 22, 11, 90], 25); if (res !== undefined) console.log("▶ Output of ${name}([64, 34, ...], 25):", res); } catch (e) { try { const res2 = ${name}(10); if (res2 !== undefined) console.log("▶ Output of ${name}(10):", res2); } catch (e2) {} } }\n`;
+        }
       });
-      executableCode += invocations;
+      executableCode += autoInvocations;
     }
 
     try {
@@ -320,7 +332,7 @@ export const CodeSandbox: React.FC<CodeSandboxProps> = ({ initialCode }) => {
           <div className="w-3 h-3 rounded-full bg-yellow-500/80" />
           <div className="w-3 h-3 rounded-full bg-green-500/80" />
           <span className="ml-2 text-xs font-mono font-semibold text-slate-400 flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-blue-400" /> Live JS & React Playground
+            <Sparkles className="w-3.5 h-3.5 text-blue-400" /> Live JS & DSA Playground
           </span>
         </div>
 

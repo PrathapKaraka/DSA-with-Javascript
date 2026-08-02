@@ -50,7 +50,24 @@ class LinkedList {
     }
     current.next = newNode;
   }
-}`
+
+  toArray() {
+    const res = [];
+    let current = this.head;
+    while (current) {
+      res.push(current.val);
+      current = current.next;
+    }
+    return res;
+  }
+}
+
+// Test LinkedList
+const list = new LinkedList();
+list.append(10);
+list.append(20);
+list.append(30);
+console.log("LinkedList Elements:", list.toArray());`
   },
   {
     heading: 'Fast and Slow Pointers',
@@ -65,7 +82,14 @@ class LinkedList {
   }
   
   return false;
-}`
+}
+
+// Test Cycle Detection
+const n1 = { val: 1, next: null };
+const n2 = { val: 2, next: null };
+const n3 = { val: 3, next: null };
+n1.next = n2; n2.next = n3; n3.next = n2; // Creates cycle 1 -> 2 -> 3 -> 2
+console.log("Has Cycle:", hasCycle(n1));`
   },
   {
     heading: 'Reverse a Linked List',
@@ -81,6 +105,23 @@ class LinkedList {
   }
   
   return prev;
-}`
+}
+
+// Helper to convert array to list
+function createList(arr) {
+  let dummy = { val: 0, next: null }, curr = dummy;
+  for (const v of arr) { curr.next = { val: v, next: null }; curr = curr.next; }
+  return dummy.next;
+}
+
+function printList(head) {
+  const res = [];
+  while (head) { res.push(head.val); head = head.next; }
+  return res;
+}
+
+const head = createList([1, 2, 3, 4, 5]);
+const reversed = reverseList(head);
+console.log("Reversed List:", printList(reversed));`
   }
 ];
