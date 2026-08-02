@@ -1,0 +1,184 @@
+import React, { useState, useEffect } from 'react';
+import { Play, RotateCcw, Copy, Check, Terminal, Sparkles, Clock } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+
+interface CodeSandboxProps {
+  initialCode: string;
+}
+
+export const CodeSandbox: React.FC<CodeSandboxProps> = ({ initialCode }) => {
+  const [code, setCode] = useState(initialCode);
+  const [logs, setLogs] = useState<{ type: 'log' | 'error' | 'warn' | 'info'; text: string }[]>([]);
+  const [copied, setCopied] = useState(false);
+  const [executionTime, setExecutionTime] = useState<number | null>(null);
+  const [isRunning, setIsRunning] = useState(false);
+
+  useEffect(() => {
+    setCode(initialCode);
+    setLogs([]);
+    setExecutionTime(null);
+  }, [initialCode]);
+
+  const handleRun = () => {
+    setIsRunning(true);
+    setLogs([]);
+    const capturedLogs: { type: 'log' | 'error' | 'warn' | 'info'; text: string }[] = [];
+
+    // Custom console wrapper
+    const customConsole = {
+      log: (...args: any[]) => {
+        capturedLogs.push({
+          type: 'log',
+          text: args.map(arg => typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg)).join(' ')
+        });
+      },
+      error: (...args: any[]) => {
+        capturedLogs.push({
+          type: 'error',
+          text: args.map(arg => typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg)).join(' ')
+        });
+      },
+      warn: (...args: any[]) => {
+        capturedLogs.push({
+          type: 'warn',
+          text: args.map(arg => typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg)).join(' ')
+        });
+      },
+      info: (...args: any[]) => {
+        capturedLogs.push({
+          type: 'info',
+          text: args.map(arg => typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg)).join(' ')
+        });
+      }
+    };
+
+    const startTime = performance.now();
+
+    try {
+      // Execute in scoped function
+      const runFn = new Function('console', code);
+      const result = runFn(customConsole);
+      if (result !== undefined) {
+        capturedLogs.push({
+          type: 'info',
+          text: `▶ Return value: ${typeof result === 'object' ? JSON.stringify(result, null, 2) : String(result)}`
+        });
+      }
+    } catch (err: any) {
+      capturedLogs.push({
+        type: 'error',
+        text: `Runtime Error: ${err.message || String(err)}`
+      });
+    }
+
+    const endTime = performance.now();
+    setExecutionTime(Number((endTime - startTime).toFixed(2)));
+    setLogs(capturedLogs);
+    setIsRunning(false);
+  };
+
+  const handleReset = () => {
+    setCode(initialCode);
+    setLogs([]);
+    setExecutionTime(null);
+  };
+
+  const handleCopy = async () => {
+    await navigator.clipboard.writeText(code);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  return (
+    <div className="my-6 rounded-2xl overflow-hidden border border-slate-700/60 bg-slate-950 shadow-2xl">
+      {/* Sandbox Header */}
+      <div className="flex items-center justify-between px-4 py-3 bg-slate-900 border-b border-slate-800">
+        <div className="flex items-center gap-2">
+          <div className="w-3 h-3 rounded-full bg-red-500/80" />
+          <div className="w-3 h-3 rounded-full bg-yellow-500/80" />
+          <div className="w-3 h-3 rounded-full bg-green-500/80" />
+          <span className="ml-2 text-xs font-mono font-semibold text-slate-400 flex items-center gap-1.5">
+            <Sparkles className="w-3.5 h-3.5 text-blue-400" /> Live JS Playground
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={handleCopy}
+            className="h-8 px-2.5 text-xs text-slate-300 hover:text-white hover:bg-slate-800"
+          >
+            {copied ? <Check className="w-3.5 h-3.5 text-emerald-400 mr-1" /> : <Copy className="w-3.5 h-3.5 mr-1" />}
+            {copied ? 'Copied' : 'Copy'}
+          </Button>
+
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={handleReset}
+            className="h-8 px-2.5 text-xs text-slate-300 hover:text-white hover:bg-slate-800"
+          >
+            <RotateCcw className="w-3.5 h-3.5 mr-1" /> Reset
+          </Button>
+
+          <Button
+            size="sm"
+            onClick={handleRun}
+            disabled={isRunning}
+            className="h-8 px-3 text-xs bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white font-semibold shadow-md shadow-blue-500/20"
+          >
+            <Play className="w-3.5 h-3.5 mr-1 fill-white" /> {isRunning ? 'Running...' : 'Run Code'}
+          </Button>
+        </div>
+      </div>
+
+      {/* Code Editor Area */}
+      <div className="relative">
+        <textarea
+          value={code}
+          onChange={(e) => setCode(e.target.value)}
+          spellCheck={false}
+          className="w-full h-56 p-4 font-mono text-sm bg-slate-950 text-slate-100 resize-y focus:outline-none scrollbar-thin focus:ring-1 focus:ring-blue-500/50"
+        />
+      </div>
+
+      {/* Console Output Area */}
+      <div className="border-t border-slate-800 bg-slate-900/90 p-3">
+        <div className="flex items-center justify-between text-xs text-slate-400 font-mono mb-2">
+          <span className="flex items-center gap-1.5 text-blue-400 font-semibold">
+            <Terminal className="w-4 h-4" /> Console Output
+          </span>
+          {executionTime !== null && (
+            <span className="flex items-center gap-1 text-slate-400">
+              <Clock className="w-3 h-3 text-emerald-400" /> {executionTime} ms
+            </span>
+          )}
+        </div>
+
+        <div className="bg-slate-950 rounded-lg p-3 font-mono text-xs max-h-40 overflow-y-auto scrollbar-thin min-h-[60px]">
+          {logs.length === 0 ? (
+            <span className="text-slate-600 italic">Click "Run Code" to execute code and see console output...</span>
+          ) : (
+            logs.map((log, idx) => (
+              <div
+                key={idx}
+                className={`py-1 border-b border-slate-900 last:border-0 whitespace-pre-wrap ${
+                  log.type === 'error'
+                    ? 'text-red-400 font-semibold'
+                    : log.type === 'warn'
+                    ? 'text-yellow-400'
+                    : log.type === 'info'
+                    ? 'text-purple-300 font-semibold'
+                    : 'text-emerald-300'
+                }`}
+              >
+                {log.text}
+              </div>
+            ))
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
