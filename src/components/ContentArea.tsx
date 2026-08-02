@@ -45,7 +45,7 @@ export function ContentArea({ subModule, topic }: ContentAreaProps) {
               <BookOpen className="h-10 w-10 text-white" />
             </div>
             <h2 className="text-3xl font-bold text-gradient mb-3">
-              {topic ? `Welcome to ${topic.title}` : 'Welcome to DSA Mastery Portal'}
+              {topic ? `Welcome to ${topic.title}` : 'Welcome to DSA with JavaScript'}
             </h2>
             <p className="text-muted-foreground text-base leading-relaxed">
               Select any topic or module from the sidebar to dive in. Take advantage of interactive code execution, visual step-by-step algorithms, progress tracking, and quizzes.

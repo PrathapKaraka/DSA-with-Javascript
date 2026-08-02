@@ -17,7 +17,6 @@ interface HeaderProps {
 export function Header({ title, selectedTopic, onSelectTopic, showTopicNav = false, onOpenSearch }: HeaderProps) {
   const { completedSubModules, getProgressPercentage } = useProgress();
 
-  // Get total submodules count across current topic
   const currentTopicSubModuleIds = selectedTopic
     ? selectedTopic.modules.flatMap((m) => m.subModules.map((s) => s.id))
     : [];
@@ -32,7 +31,7 @@ export function Header({ title, selectedTopic, onSelectTopic, showTopicNav = fal
             <Code2 className="h-5 w-5 text-white" />
           </div>
           <h1 className="text-xl font-bold text-gradient hidden md:block">
-            {title || 'DSA Mastery Portal'}
+            {title || 'DSA with JavaScript'}
           </h1>
         </Link>
 
@@ -46,7 +45,6 @@ export function Header({ title, selectedTopic, onSelectTopic, showTopicNav = fal
       </div>
 
       <div className="flex items-center gap-2">
-        {/* Search trigger */}
         {onOpenSearch && (
           <Button
             variant="outline"
@@ -62,7 +60,6 @@ export function Header({ title, selectedTopic, onSelectTopic, showTopicNav = fal
           </Button>
         )}
 
-        {/* Progress badge */}
         {selectedTopic && currentTopicSubModuleIds.length > 0 && (
           <div className="hidden lg:flex items-center gap-2 px-3 py-1 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-600 dark:text-purple-300 text-xs font-semibold">
             <Trophy className="w-3.5 h-3.5 text-amber-500" />
