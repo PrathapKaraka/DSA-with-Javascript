@@ -124,12 +124,49 @@ export const CodeSandbox: React.FC<CodeSandboxProps> = ({ initialCode }) => {
       }
     );
 
-    // 3. Transform multi-line & single-line return JSX statements
-    executableCode = executableCode
-      .replace(/return\s*\(\s*<[\s\S]*?>\s*\);?/g, 'return "[Rendered Component UI (JSX)]";')
-      .replace(/return\s+<[\s\S]*?>;/g, 'return "[Rendered Component UI (JSX)]";');
+    // 3. Parenthetical Balancing Parser to cleanly replace multi-line return ( ... ) containing JSX
+    const replaceJsxReturns = (src: string) => {
+      let result = src;
+      let idx = result.indexOf('return (');
+      while (idx !== -1) {
+        let parenDepth = 0;
+        const startParen = idx + 7; // Index of '(' after 'return'
+        let endParen = -1;
 
-    // 4. Transform any remaining inline JSX tags
+        for (let i = startParen; i < result.length; i++) {
+          if (result[i] === '(') parenDepth++;
+          else if (result[i] === ')') {
+            parenDepth--;
+            if (parenDepth === 0) {
+              endParen = i;
+              break;
+            }
+          }
+        }
+
+        if (endParen !== -1) {
+          const innerContent = result.substring(startParen + 1, endParen);
+          if (innerContent.includes('<')) {
+            let afterEnd = endParen + 1;
+            if (result[afterEnd] === ';') afterEnd++;
+            result = result.substring(0, idx) + 'return "[Rendered Component UI (JSX)]";' + result.substring(afterEnd);
+            // Search again from idx
+            idx = result.indexOf('return (', idx + 1);
+            continue;
+          }
+        }
+        idx = result.indexOf('return (', idx + 1);
+      }
+
+      // Also handle single-line return <div... />;
+      result = result.replace(/return\s+<[A-Za-z0-9_.]+(?:\s+[^>]*?)?(?:\/>|>[\s\S]*?<\/[A-Za-z0-9_.]+>);?/g, 'return "[Rendered Component UI (JSX)]";');
+
+      return result;
+    };
+
+    executableCode = replaceJsxReturns(executableCode);
+
+    // 4. Transform any remaining inline JSX tags (e.g. <div...>) to harmless strings
     executableCode = executableCode
       .replace(/<[A-Za-z0-9_.]+(?:\s+[^>]*?)?\/>/g, '"[JSX Element]"')
       .replace(/<([A-Za-z0-9_.]+)(?:\s+[^>]*?)?>[\s\S]*?<\/\1>/g, '"[JSX Element]"');
