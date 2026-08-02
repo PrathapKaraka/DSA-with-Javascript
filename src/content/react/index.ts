@@ -15,6 +15,7 @@ import {
 import { reactHooks } from './hooks';
 import { reactAdvanced, reactAdvancedQuestions, reactStateManagement, reactMachineCoding } from './advanced';
 import { reactTrickyQuestions, reactCodingProblems } from './maang-tricky';
+import { htmlCssMasterclass } from '../html-css';
 
 export const react19ModernModule: SubModule = {
   id: 'react-19-concurrent',
@@ -100,9 +101,16 @@ export const reactHooksModule: Module = {
 
 export const reactAdvancedModule: Module = {
   id: 'react-advanced',
-  title: 'Advanced React & Architecture',
+  title: 'Advanced React & DOM Architecture',
   icon: '🚀',
-  subModules: [react19ModernModule, reactStateManagement, reactMachineCoding, reactAdvanced, reactAdvancedQuestions],
+  subModules: [
+    react19ModernModule,
+    htmlCssMasterclass,
+    reactStateManagement,
+    reactMachineCoding,
+    reactAdvanced,
+    reactAdvancedQuestions
+  ],
 };
 
 export const reactInterviewModule: Module = {

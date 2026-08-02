@@ -2,7 +2,6 @@ import { Topic } from '@/types/topic';
 import { dsaModules } from './dsa';
 import { javascriptModules } from './javascript';
 import { reactModules } from './react';
-import { htmlCssModule } from './html-css';
 import { systemDesignModules } from './system-design';
 import { microFrontendModules } from './micro-frontends';
 
@@ -18,15 +17,8 @@ export const topics: Topic[] = [
     id: 'react',
     title: 'React 18 & 19',
     icon: '⚛️',
-    description: 'Virtual DOM, Fiber, RSC, Concurrent Mode & Hooks',
+    description: 'Virtual DOM vs Real DOM, Reconciliation, CSS Grid & RSC',
     modules: reactModules,
-  },
-  {
-    id: 'html-css',
-    title: 'HTML5 & CSS Architecture',
-    icon: '🎨',
-    description: 'Critical Rendering Path, Flexbox/Grid Math, Shadow DOM & a11y',
-    modules: [htmlCssModule],
   },
   {
     id: 'system-design',
