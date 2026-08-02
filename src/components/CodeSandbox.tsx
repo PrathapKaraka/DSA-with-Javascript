@@ -25,7 +25,6 @@ export const CodeSandbox: React.FC<CodeSandboxProps> = ({ initialCode }) => {
     setExecutionTime(null);
     const startTime = performance.now();
 
-    // Helper to dynamically update state for async & sync console outputs
     const appendLog = (type: 'log' | 'error' | 'warn' | 'info', text: string) => {
       setLogs((prev) => [...prev, { type, text }]);
     };
@@ -49,11 +48,60 @@ export const CodeSandbox: React.FC<CodeSandboxProps> = ({ initialCode }) => {
       },
     };
 
+    // Mock React hooks environment for React code snippets
+    const mockReactHooks = {
+      useState: (initialVal: any) => {
+        let stateVal = typeof initialVal === 'function' ? initialVal() : initialVal;
+        const setStateVal = (newVal: any) => {
+          stateVal = typeof newVal === 'function' ? newVal(stateVal) : newVal;
+          appendLog('log', `[useState update] -> ${typeof stateVal === 'object' ? JSON.stringify(stateVal) : stateVal}`);
+        };
+        return [stateVal, setStateVal];
+      },
+      useEffect: (effectCb: Function) => {
+        appendLog('info', '[useEffect registered]');
+        try {
+          const cleanup = effectCb();
+          if (typeof cleanup === 'function') cleanup();
+        } catch (e: any) {
+          appendLog('warn', `[useEffect warning]: ${e.message}`);
+        }
+      },
+      useRef: (initial: any) => ({ current: initial }),
+      useCallback: (fn: Function) => fn,
+      useMemo: (fn: Function) => fn(),
+      useReducer: (reducer: Function, initial: any) => [initial, () => {}]
+    };
+
+    // Strip top-level import & export statements that cause SyntaxError in raw Function evaluation
+    let executableCode = code
+      .replace(/^\s*import\s+[\s\S]*?from\s+['"][^'"]+['"];?/gm, '')
+      .replace(/^\s*import\s+['"][^'"]+['"];?/gm, '')
+      .replace(/^\s*export\s+default\s+/gm, '')
+      .replace(/^\s*export\s+/gm, '');
+
     try {
-      // Create Async Function Constructor to allow top-level await and async code
       const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
-      const runFn = new AsyncFunction('console', code);
-      const result = await runFn(customConsole);
+      const runFn = new AsyncFunction(
+        'console',
+        'useState',
+        'useEffect',
+        'useRef',
+        'useCallback',
+        'useMemo',
+        'useReducer',
+        executableCode
+      );
+
+      const result = await runFn(
+        customConsole,
+        mockReactHooks.useState,
+        mockReactHooks.useEffect,
+        mockReactHooks.useRef,
+        mockReactHooks.useCallback,
+        mockReactHooks.useMemo,
+        mockReactHooks.useReducer
+      );
 
       const endTime = performance.now();
       setExecutionTime(Number((endTime - startTime).toFixed(2)));
