@@ -48,23 +48,26 @@ export const CodeSandbox: React.FC<CodeSandboxProps> = ({ initialCode }) => {
       },
     };
 
-    // Mock React hooks environment for React code snippets
+    // Rich mock environment for React hooks & components
     const mockReactHooks = {
       useState: (initialVal: any) => {
         let stateVal = typeof initialVal === 'function' ? initialVal() : initialVal;
+        appendLog('info', `[useState] Initialized -> ${typeof stateVal === 'object' ? JSON.stringify(stateVal) : String(stateVal)}`);
         const setStateVal = (newVal: any) => {
           stateVal = typeof newVal === 'function' ? newVal(stateVal) : newVal;
-          appendLog('log', `[useState update] -> ${typeof stateVal === 'object' ? JSON.stringify(stateVal) : stateVal}`);
+          appendLog('log', `[useState update] -> ${typeof stateVal === 'object' ? JSON.stringify(stateVal) : String(stateVal)}`);
         };
         return [stateVal, setStateVal];
       },
       useEffect: (effectCb: Function) => {
-        appendLog('info', '[useEffect registered]');
+        appendLog('info', '[useEffect] Executing side effect...');
         try {
           const cleanup = effectCb();
-          if (typeof cleanup === 'function') cleanup();
+          if (typeof cleanup === 'function') {
+            appendLog('info', '[useEffect] Registered cleanup handler');
+          }
         } catch (e: any) {
-          appendLog('warn', `[useEffect warning]: ${e.message}`);
+          appendLog('warn', `[useEffect execution note]: ${e.message}`);
         }
       },
       useRef: (initial: any) => ({ current: initial }),
@@ -73,29 +76,36 @@ export const CodeSandbox: React.FC<CodeSandboxProps> = ({ initialCode }) => {
       useReducer: (reducer: Function, initial: any) => [initial, () => {}]
     };
 
-    // Strip top-level import & export statements
+    // 1. Strip top-level import & export statements
     let executableCode = code
       .replace(/^\s*import\s+[\s\S]*?from\s+['"][^'"]+['"];?/gm, '')
       .replace(/^\s*import\s+['"][^'"]+['"];?/gm, '')
       .replace(/^\s*export\s+default\s+/gm, '')
       .replace(/^\s*export\s+/gm, '');
 
-    // Transform JSX markup into valid JS string expressions to avoid SyntaxError: Unexpected token '<'
-    const sanitizeJsx = (src: string) => {
-      let prev = '';
-      let current = src;
-      let iterations = 0;
-      while (current !== prev && iterations < 10) {
-        prev = current;
-        current = current
-          .replace(/<[A-Za-z0-9_.]+(?:\s+[^>]*?)?\/>/g, '"[JSX Element]"')
-          .replace(/<([A-Za-z0-9_.]+)(?:\s+[^>]*?)?>([\s\S]*?)<\/\1>/g, '"[JSX Element]"');
-        iterations++;
-      }
-      return current;
-    };
+    // 2. Transform return JSX statements (e.g. return ( <div>...</div> ); or return <div.../>;)
+    executableCode = executableCode.replace(
+      /return\s*\(?\s*<[\s\S]*?>\s*\)?;?/g,
+      'return "[Rendered Component UI (JSX)]";'
+    );
 
-    executableCode = sanitizeJsx(executableCode);
+    // 3. Transform any remaining inline JSX tags (e.g. <div...>) to harmless strings
+    executableCode = executableCode
+      .replace(/<[A-Za-z0-9_.]+(?:\s+[^>]*?)?\/>/g, '"[JSX Element]"')
+      .replace(/<([A-Za-z0-9_.]+)(?:\s+[^>]*?)?>[\s\S]*?<\/\1>/g, '"[JSX Element]"');
+
+    // 4. Auto-detect React component functions (Functions starting with a capital letter)
+    const componentMatches = Array.from(executableCode.matchAll(/function\s+([A-Z][A-Za-z0-9_]*)/g));
+    const componentNames = Array.from(new Set(componentMatches.map((m) => m[1])));
+
+    // Append auto-invocations for component functions at the bottom
+    if (componentNames.length > 0) {
+      let invocations = '\n\n// --- Auto-executing React Components ---\n';
+      componentNames.forEach((name) => {
+        invocations += `if (typeof ${name} === 'function') { console.log("⚛️ [Component Render] <${name} />"); try { ${name}(); } catch (err) { console.error("Error in <${name} />:", err.message); } }\n`;
+      });
+      executableCode += invocations;
+    }
 
     try {
       const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
@@ -156,7 +166,7 @@ export const CodeSandbox: React.FC<CodeSandboxProps> = ({ initialCode }) => {
           <div className="w-3 h-3 rounded-full bg-yellow-500/80" />
           <div className="w-3 h-3 rounded-full bg-green-500/80" />
           <span className="ml-2 text-xs font-mono font-semibold text-slate-400 flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-blue-400" /> Live JS Playground
+            <Sparkles className="w-3.5 h-3.5 text-blue-400" /> Live JS & React Playground
           </span>
         </div>
 
