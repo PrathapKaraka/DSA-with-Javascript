@@ -8,6 +8,7 @@ A top-tier, comprehensive **Data Structures, Algorithms, Frontend System Design 
 
 - ⚡ **Live Interactive JS & React Playground**: Run JavaScript and React component code directly in the browser with live console output, execution timing, and error handling.
 - 📊 **Step-by-Step DSA Visualizer**: Interactive algorithm animations for Arrays, Sorting, Two Pointers, and Binary Search.
+- 🔐 **Security, Auth & Cryptography Track**: JWT anatomy, OAuth 2.0 PKCE flow, Web Cryptography API (`crypto.subtle` AES-GCM 256-bit encryption), XSS/CSRF defenses, Content Security Policy (`CSP`), and HttpOnly cookie security.
 - 🎨 **Frontend System Design (5+ YOE Track)**: Architectural blueprints for Google Docs/Figma (CRDT vs OT), Netflix Video Streaming (HLS/DASH), WhatsApp Real-Time Chat, V8 Garbage Collection, and Web Vitals (LCP, INP, CLS).
 - 🧩 **Micro-Frontends Track**: Module Federation (Vite & Webpack 5), Single-SPA, dynamic remotes, MFE routing isolation, and inter-app Event Bus architectures.
 - 📜 **Hand-written Production Polyfills**: Machine coding polyfills for `Promise.all`, `Promise.allSettled`, `Array.prototype.myReduce`, `deepClone` (circular refs), `EventEmitter`, `debounce`, and `throttle`.
