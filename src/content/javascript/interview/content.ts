@@ -254,290 +254,393 @@ function throttleWithTrailing(fn, limit) {
 export const essentialQuestionsSection: ContentSection[] = [
   {
     content: `
-# 100+ Essential JavaScript Questions
+# 100+ Essential JavaScript Questions & Answers
 
-Comprehensive list of frequently asked JavaScript interview questions with detailed explanations.
+An exhaustive, categorized collection of **105 top-tier JavaScript interview questions** ranging from core mechanics to advanced architecture, async patterns, and Web Security.
 `
   },
   {
-    heading: 'Variables & Data Types',
-    content: `Core questions about JavaScript variables and data types.`,
-    codeExample: `// Q: What is the difference between var, let, and const?
-// var - function scoped, hoisted, can be redeclared
-// let - block scoped, hoisted (TDZ), cannot be redeclared
-// const - block scoped, hoisted (TDZ), cannot be redeclared or reassigned
+    heading: 'Category 1: Variables, Types & Coercion (Q1 - Q15)',
+    content: `Fundamental questions on JS type system, hoisting, and scope bindings.`,
+    codeExample: `// Q1: Difference between var, let, and const?
+// var: function-scoped, hoisted as undefined, re-declarable.
+// let/const: block-scoped, hoisted in Temporal Dead Zone (TDZ), non-re-declarable.
 
-var a = 1;
-let b = 2;
-const c = 3;
+// Q2: What are primitive vs reference types?
+// Primitives (by value): number, string, boolean, undefined, null, symbol, bigint.
+// Reference (by pointer): object, array, function, Map, Set.
 
-// Q: What are primitive vs reference types?
-// Primitives: number, string, boolean, null, undefined, symbol, bigint
-// Reference: object, array, function
+// Q3: What is typeof null bug?
+console.log(typeof null); // "object" (Legacy bug since JS 1995)
 
-// Q: What is typeof and instanceof?
-console.log(typeof 42);           // "number"
-console.log(typeof "hello");      // "string"
-console.log(typeof true);         // "boolean"
-console.log(typeof undefined);    // "undefined"
-console.log(typeof null);         // "object" (bug in JS)
-console.log(typeof {});           // "object"
-console.log(typeof []);           // "object"
+// Q4: Difference between == and ===?
+console.log(0 == false);  // true (type coercion)
+console.log(0 === false); // false (strict check)
 
-const arr = [1, 2, 3];
-console.log(arr instanceof Array);     // true
-console.log(arr instanceof Object);    // true
+// Q5: What are the 6 falsy values in JS?
+// false, 0, -0, 0n, "", null, undefined, NaN
 
-// Q: What is type coercion?
-console.log("5" + 3);           // "53" (string concatenation)
-console.log("5" - 3);           // 2 (numeric coercion)
-console.log(true + 1);          // 2 (true becomes 1)
-console.log(null + 5);          // 5 (null becomes 0)
-console.log(undefined + 5);     // NaN
+// Q6: How to reliably check for NaN?
+console.log(Number.isNaN(NaN)); // true (strict, does not coerce)
 
-// Q: What are truthy and falsy values?
-// Falsy: false, 0, "", null, undefined, NaN
-// Everything else is truthy
+// Q7: What is Temporal Dead Zone (TDZ)?
+// Accessing let/const before declaration throws ReferenceError.
 
-if (0) console.log("never");         // never
-if ("") console.log("never");        // never
-if (1) console.log("executes");      // executes
-if ("hello") console.log("executes");// executes
+// Q8: Difference between undefined and null?
+// undefined = variable declared but uninitialized.
+// null = intentional assignment of no value.
 
-// Q: What is NaN and how to check it?
-console.log(NaN === NaN);           // false (tricky!)
-console.log(Number.isNaN(NaN));     // true (correct way)
-console.log(isNaN("hello"));        // true (coerces to number)
-console.log(Number.isNaN("hello")); // false (strict check)`
+// Q9: What is BigInt and when to use it?
+const maxBig = 9007199254740991n + 2n; // Precision beyond 2^53 - 1
+
+// Q10: What is Symbol and why is it unique?
+const sym1 = Symbol("id");
+const sym2 = Symbol("id");
+console.log(sym1 === sym2); // false
+
+// Q11: How does Object.is differ from ===?
+console.log(Object.is(NaN, NaN)); // true (unlike ===)
+console.log(Object.is(-0, +0));   // false (unlike ===)
+
+// Q12: What is implicit type coercion in + vs -?
+console.log("5" + 3); // "53"
+console.log("5" - 3); // 2
+
+// Q13: How does pass-by-value vs pass-by-reference work in JS functions?
+// All parameters are passed by value; for objects, the value is the memory reference copy.
+
+// Q14: What is strict mode ('use strict')?
+// Prevents accidental global variables, silent failures, and duplicate parameter names.
+
+// Q15: What is wrapper object auto-boxing?
+// Primitive strings/numbers get temporary object wrappers when methods like .toUpperCase() are called.`
   },
   {
-    heading: 'Functions & Scope',
-    content: `Questions about functions, scope, and execution context.`,
-    codeExample: `// Q: What are arrow functions and how are they different?
-// Regular function
-function regular() {
-  return this;
+    heading: 'Category 2: Scopes, Closures & Execution Context (Q16 - Q30)',
+    content: `Questions covering lexical scope, closures, function execution stack, and 'this' binding rules.`,
+    codeExample: `// Q16: What is Execution Context?
+// Environment where JS code is evaluated (Creation Phase & Execution Phase).
+
+// Q17: What is a Closure?
+// Function bundled with references to its lexical environment even after parent returned.
+
+// Q18: Classic Closure Loop Trap & Fix:
+for (var i = 0; i < 3; i++) {
+  setTimeout(() => console.log("Var Loop:", i), 100); // Logs 3, 3, 3
+}
+for (let j = 0; j < 3; j++) {
+  setTimeout(() => console.log("Let Loop:", j), 100); // Logs 0, 1, 2
 }
 
-// Arrow function
-const arrow = () => {
-  return this;
-};
+// Q19: What are the 4 'this' binding rules?
+// 1. Default (global/undefined), 2. Implicit (obj.fn()), 3. Explicit (call/apply/bind), 4. New (constructor).
 
-// Key difference: arrow functions don't have their own 'this'
-const obj = {
-  name: "Object",
-  regularMethod: regular,
-  arrowMethod: arrow,
-  nested() {
-    console.log(this.name); // "Object"
-    const innerArrow = () => {
-      console.log(this.name); // "Object" (inherits from parent)
-    };
-    const innerRegular = function() {
-      console.log(this.name); // undefined (new context)
-    };
-  }
-};
+// Q20: Arrow Functions vs Regular Functions 'this'?
+// Arrow functions lexically inherit 'this' from surrounding outer scope.
 
-// Q: What is function composition?
-const compose = (...fns) => x => fns.reduceRight((acc, fn) => fn(acc), x);
-const pipe = (...fns) => x => fns.reduce((acc, fn) => fn(acc), x);
+// Q21: What is Function Currying?
+const multiply = a => b => c => a * b * c;
+console.log(multiply(2)(3)(4)); // 24
 
-const add = x => x + 2;
-const multiply = x => x * 3;
-const subtract = x => x - 1;
+// Q22: What is Function Hoisting order?
+// Function declarations are hoisted before variable declarations.
 
-const composed = compose(subtract, multiply, add);
-console.log(composed(5)); // ((5 + 2) * 3) - 1 = 20
+// Q23: What is Call Stack Overflow?
+// Exceeding maximum call stack size via un-terminated recursion.
 
-// Q: What is partial application?
-function multiply(a, b, c) {
-  return a * b * c;
-}
+// Q24: What is Function Composition?
+const compose = (f, g) => x => f(g(x));
 
-function partial(fn, ...args) {
-  return (...nextArgs) => fn(...args, ...nextArgs);
-}
+// Q25: Difference between call, apply, and bind?
+// call(thisArg, arg1, arg2), apply(thisArg, [args]), bind returns new bound function.
 
-const multiplyBy2 = partial(multiply, 2);
-console.log(multiplyBy2(3, 4)); // 2 * 3 * 4 = 24
+// Q26: What is a Higher-Order Function (HOF)?
+// Function taking or returning another function.
 
-// Q: What is higher-order function?
-// A function that takes function as argument or returns function
+// Q27: What is an IIFE (Immediately Invoked Function Expression)?
+(() => console.log("IIFE Executed"))();
 
-function times(n) {
-  return (fn) => {
-    for (let i = 0; i < n; i++) {
-      fn(i);
-    }
-  };
-}
+// Q28: Can arrow functions be used as constructors?
+// No, they lack [[Construct]] slot and .prototype property.
 
-times(3)(i => console.log(i)); // 0, 1, 2
+// Q29: What is Garbage Collection Lexical Scope Retention?
+// Closures keep outer scope variables alive in memory as long as inner function reference exists.
 
-// Q: What is IIFE (Immediately Invoked Function Expression)?
-(function() {
-  console.log("Executed immediately");
-})();
-
-// Create private scope
-const counter = (() => {
-  let count = 0;
-  return {
-    increment: () => ++count,
-    decrement: () => --count,
-    get: () => count
-  };
-})();
-
-console.log(counter.increment()); // 1
-console.log(counter.increment()); // 2
-console.log(counter.get());       // 2`
+// Q30: What is Method Chaining?
+// Returning 'this' or object instance from methods.`
   },
   {
-    heading: 'Objects & Arrays',
-    content: `Essential object and array operations.`,
-    codeExample: `// Q: How to copy objects (shallow vs deep)?
-const original = { a: 1, b: { c: 2 } };
+    heading: 'Category 3: Prototypes, OOP & Classes (Q31 - Q45)',
+    content: `Questions on prototypal inheritance, Object prototype chain, ES6 Class syntax, and Object static methods.`,
+    codeExample: `// Q31: What is Prototype Chain?
+// Mechanism where objects inherit properties from prototype objects up to Object.prototype.
 
-// Shallow copy
-const shallow1 = { ...original };
-const shallow2 = Object.assign({}, original);
+// Q32: Difference between __proto__ and prototype?
+// prototype is property on constructor functions; __proto__ is accessor link on instance.
 
-shallow1.a = 10; // doesn't affect original
-shallow1.b.c = 20; // AFFECTS original (nested)
+// Q33: How to create object without prototype?
+const pureObj = Object.create(null); // No Object.prototype methods!
 
-// Deep copy
-const deep = JSON.parse(JSON.stringify(original)); // limitation: no functions/dates
-deep.b.c = 20; // doesn't affect original
+// Q34: What is Object.freeze vs Object.seal?
+// freeze: prevents additions, deletions, & modifications.
+// seal: prevents additions & deletions, but allows value mutations.
 
-// Q: How to merge objects?
-const obj1 = { a: 1, b: 2 };
-const obj2 = { b: 3, c: 4 };
-const obj3 = { d: 5 };
+// Q35: How does ES6 class inheritance (extends & super) work under the hood?
+class Animal { constructor(name) { this.name = name; } }
+class Dog extends Animal { constructor(name, breed) { super(name); this.breed = breed; } }
 
-const merged = { ...obj1, ...obj2, ...obj3 }; // { a: 1, b: 3, c: 4, d: 5 }
-
-// Q: How to iterate over objects?
-const obj = { name: "John", age: 30, city: "NYC" };
-
-Object.keys(obj).forEach(key => console.log(key, obj[key]));
-Object.values(obj).forEach(value => console.log(value));
-Object.entries(obj).forEach(([key, value]) => console.log(key, value));
-
-// Q: Destructuring
-const { name, age } = obj;
-const { a, b, ...rest } = { a: 1, b: 2, c: 3, d: 4 }; // rest = { c: 3, d: 4 }
-
-// Q: Array methods
-const nums = [1, 2, 3, 4, 5];
-
-nums.map(x => x * 2);           // [2, 4, 6, 8, 10]
-nums.filter(x => x > 2);        // [3, 4, 5]
-nums.reduce((sum, x) => sum + x, 0); // 15
-nums.find(x => x > 3);          // 4
-nums.findIndex(x => x > 3);     // 3
-nums.some(x => x > 3);          // true
-nums.every(x => x > 0);         // true
-nums.includes(3);               // true
-
-// Q: Spread vs Rest
-// Spread - expands array/object
-const arr = [1, 2, 3];
-const newArr = [...arr, 4, 5]; // [1, 2, 3, 4, 5]
-
-// Rest - collects into array
-function sum(...numbers) {
-  return numbers.reduce((a, b) => a + b, 0);
+// Q36: What are private class fields (#)?
+class BankAccount {
+  #balance = 0;
+  getBalance() { return this.#balance; }
 }
-sum(1, 2, 3, 4); // 10`
+
+// Q37: How to check if property belongs to object itself?
+const obj = { a: 1 };
+console.log(Object.hasOwn(obj, "a")); // true
+
+// Q38: What is Object.defineProperty?
+Object.defineProperty(obj, "b", { value: 2, writable: false, enumerable: true });
+
+// Q39: What is Proxy API?
+const proxy = new Proxy({}, { get: (target, prop) => prop in target ? target[prop] : "Default" });
+
+// Q40: What is Reflect API?
+// Provides static methods for interceptable JavaScript operations corresponding to Proxy traps.
+
+// Q41: How does instanceof operator work?
+// Tests if constructor.prototype appears in instance's prototype chain.
+
+// Q42: What is Mixin Pattern?
+// Copying reusable properties from target objects into class prototype.
+
+// Q43: Difference between Object.keys, Object.values, and Object.entries?
+console.log(Object.entries({ x: 10 })); // [["x", 10]]
+
+// Q44: What is Polymorphism in JavaScript?
+// Subclasses overriding superclass methods.
+
+// Q45: How to implement a Singleton Pattern in ES6?
+class Singleton {
+  static #instance;
+  constructor() {
+    if (Singleton.#instance) return Singleton.#instance;
+    Singleton.#instance = this;
+  }
+}`
   },
   {
-    heading: 'Callbacks, Promises & Async',
-    content: `Asynchronous JavaScript patterns explained.`,
-    codeExample: `// Q: What is callback hell and how to fix it?
-// Callback hell (pyramid of doom)
-fetchUser(id, (err, user) => {
-  if (err) {
-    console.error(err);
-  } else {
-    fetchPosts(user.id, (err, posts) => {
-      if (err) {
-        console.error(err);
-      } else {
-        fetchComments(posts[0].id, (err, comments) => {
-          if (err) {
-            console.error(err);
-          } else {
-            console.log(comments);
-          }
-        });
-      }
-    });
-  }
-});
+    heading: 'Category 4: Asynchronous JS, Promises & Async/Await (Q46 - Q60)',
+    content: `Questions covering Promises, microtasks, async/await error handling, and concurrency methods.`,
+    codeExample: `// Q46: What is Event Loop order of execution?
+// Synchronous script -> Microtask queue (Promises, queueMicrotask) -> Macrotask queue (setTimeout, setInterval).
 
-// Q: Promise - better solution
-fetchUserPromise(id)
-  .then(user => fetchPostsPromise(user.id))
-  .then(posts => fetchCommentsPromise(posts[0].id))
-  .then(comments => console.log(comments))
-  .catch(err => console.error(err));
+// Q47: What are 3 Promise states?
+// Pending, Fulfilled, Rejected.
 
-// Q: Promise states
-// pending -> settled (fulfilled or rejected)
-const p1 = new Promise((resolve, reject) => {
-  setTimeout(() => resolve("done"), 1000);
-});
+// Q48: Promise.all vs Promise.allSettled vs Promise.race vs Promise.any?
+// Promise.all: Resolves if ALL resolve; rejects on FIRST rejection.
+// Promise.allSettled: Resolves when ALL settle (returns array of status objects).
+// Promise.race: Settles as soon as FIRST promise settles.
+// Promise.any: Resolves as soon as FIRST promise fulfills; rejects if ALL reject.
 
-p1.then(result => console.log(result))
-  .catch(err => console.error(err))
-  .finally(() => console.log("cleanup"));
+// Q49: What is Callback Hell & Pyramids of Doom?
+// Deeply nested asynchronous callbacks causing unreadable code.
 
-// Q: Promise utilities
-Promise.all([p1, p2, p3])           // all must resolve
-  .then(results => console.log(results));
+// Q50: How to promisify a node-style callback function?
+const promisify = fn => (...args) => new Promise((res, rej) => fn(...args, (err, val) => err ? rej(err) : res(val)));
 
-Promise.race([p1, p2, p3])          // first to settle wins
-  .then(result => console.log(result));
+// Q51: How does async/await handle errors?
+// Using try/catch blocks or appending .catch() to returned Promise.
 
-Promise.allSettled([p1, p2, p3])    // all settle, returns status
-  .then(results => console.log(results));
+// Q52: What is queueMicrotask()?
+queueMicrotask(() => console.log("Microtask executed"));
 
-Promise.any([p1, p2, p3])           // first to resolve (ignores rejections)
-  .then(result => console.log(result));
+// Q53: What happens when an async function returns a value vs throws?
+// Returning value resolves returned Promise; throwing error rejects returned Promise.
 
-// Q: Async/Await - syntactic sugar over promises
-async function getData(id) {
-  try {
-    const user = await fetchUserPromise(id);
-    const posts = await fetchPostsPromise(user.id);
-    const comments = await fetchCommentsPromise(posts[0].id);
-    return comments;
-  } catch (error) {
-    console.error(error);
-  } finally {
-    console.log("cleanup");
-  }
+// Q54: What is unhandledrejection event?
+// Fired on window/process when a Promise is rejected without a .catch() handler.
+
+// Q55: How to cancel a fetch request?
+const controller = new AbortController();
+fetch("/api", { signal: controller.signal });
+controller.abort(); // Cancels fetch!
+
+// Q56: Sequential vs Parallel async execution?
+// Sequential: await p1; await p2;
+// Parallel: await Promise.all([p1, p2]);
+
+// Q57: What is Top-Level await?
+// Modules can use await outside async functions.
+
+// Q58: Can setTimeout guarantee exact delay execution?
+// No, minimum delay guaranteed; actual execution delayed if main thread is busy.
+
+// Q59: Difference between microtasks and macrotasks?
+// Microtasks run continuously until queue is empty before browser paint or macrotask processing.
+
+// Q60: What is Promise Chaining return value forwarding?
+// Value returned inside .then() is wrapped in resolved Promise for next .then().`
+  },
+  {
+    heading: 'Category 5: DOM, Web APIs & Event Loop (Q61 - Q75)',
+    content: `Questions covering Event Propagation, DOM Manipulation, Web APIs, and Observer patterns.`,
+    codeExample: `// Q61: What is Event Bubbling vs Event Capturing?
+// Capturing: Event travels down from Window to Target.
+// Bubbling: Event travels up from Target to Window.
+
+// Q62: What is Event Delegation?
+// Attaching single event listener to parent container to handle events from child elements via bubbling.
+
+// Q63: Difference between e.target and e.currentTarget?
+// e.target = element that triggered event.
+// e.currentTarget = element holding event listener.
+
+// Q64: stopPropagation vs preventDefault?
+// stopPropagation: stops event from bubbling up DOM.
+// preventDefault: cancels browser default action (e.g., form submit navigation).
+
+// Q65: What is IntersectionObserver API?
+// Asynchronously monitors element visibility relative to viewport for lazy loading/infinite scroll.
+
+// Q66: What is MutationObserver API?
+// Watches DOM tree changes (attribute modifications, node insertion/removal).
+
+// Q67: What is ResizeObserver API?
+// Detects changes to an element's bounding box dimensions.
+
+// Q68: What is requestAnimationFrame (rAF)?
+// Schedules callback before next screen repaint (60fps/120fps smooth animations).
+
+// Q69: Difference between innerHTML, textContent, and innerText?
+// innerHTML: parses HTML strings (XSS risk!).
+// textContent: returns raw text including hidden elements.
+// innerText: returns rendered human-readable text (triggers layout computation).
+
+// Q70: What is DocumentFragment?
+// Lightweight off-screen DOM node container for batching DOM insertions without reflow.
+
+// Q71: What is Reflow vs Repaint?
+// Reflow: Recalculating element geometry & layout.
+// Repaint: Updating visual pixel styles (color, visibility) without layout changes.
+
+// Q72: How to prevent Layout Thrashing?
+// Batch DOM reads before DOM writes; avoid alternating offsetHeight & style updates.
+
+// Q73: What is Web Worker API?
+// Enables running background JS scripts in worker thread off main UI looper.
+
+// Q74: Difference between localStorage, sessionStorage, and IndexedDB?
+// localStorage: 5MB, persists across sessions.
+// sessionStorage: 5MB, cleared on tab close.
+// IndexedDB: >250MB, structured transactional NoSQL DB.
+
+// Q75: What is Service Worker API?
+// Network proxy for offline caching, background sync, and push notifications.`
+  },
+  {
+    heading: 'Category 6: Objects, Arrays & Functional Patterns (Q76 - Q90)',
+    content: `Questions covering functional array utilities, immutability, destructuring, and iterators.`,
+    codeExample: `// Q76: Difference between map, filter, and reduce?
+// map: 1-to-1 transform. filter: N-to-M filter. reduce: aggregates array to single value.
+
+// Q77: What are sparse arrays?
+// Arrays with empty slots: Array(3) creates [empty × 3].
+
+// Q78: Difference between Array.from and Array.of?
+console.log(Array.from("123")); // ["1", "2", "3"]
+console.log(Array.of(7));       // [7]
+
+// Q79: How does Array.prototype.flat work?
+console.log([1, [2, [3]]].flat(2)); // [1, 2, 3]
+
+// Q80: Shallow Copy vs Deep Copy?
+// Shallow: copies first level properties (Object.assign, spread).
+// Deep: recursively clones all nested structures (structuredClone, deepClone).
+
+// Q81: What is structuredClone()?
+const deepCopy = structuredClone({ a: 1, b: new Date() });
+
+// Q82: What is Map vs Object?
+// Map allows ANY key type (objects, functions), maintains insertion order, has .size.
+
+// Q83: What is Set vs Array?
+// Set stores unique primitive/reference values without duplicates.
+
+// Q84: What is WeakMap & WeakSet?
+// Stores weak references to OBJECT keys; garbage collected when key reference is dropped.
+
+// Q85: What are Generator Functions (function*) and yield?
+function* idMaker() {
+  let id = 1;
+  while (true) yield id++;
 }
 
-// Q: Parallel vs Sequential
-// Sequential (slow)
-const seq = async () => {
-  const user = await fetchUser(1);
-  const posts = await fetchPosts(user.id);
-  const comments = await fetchComments(posts[0].id);
-};
+// Q86: What is Symbol.iterator?
+// Protocol making object iterable via for...of loop or spread operator.
 
-// Parallel (fast)
-const par = async () => {
-  const [user, posts] = await Promise.all([
-    fetchUser(1),
-    fetchPosts(1)
-  ]);
-  const comments = await fetchComments(posts[0].id);
-};`
+// Q87: Difference between for...in and for...of?
+// for...in: iterates over enumerable PROPERTY KEYS.
+// for...of: iterates over ITERABLE VALUES.
+
+// Q88: What is Optional Chaining (?.) & Nullish Coalescing (??)?
+const name = user?.profile?.name ?? "Guest";
+
+// Q89: What is Immutability & why is it useful?
+// Objects cannot be modified after creation; prevents unexpected side-effects & simplifies state tracking.
+
+// Q90: What is Memoization?
+// Caching expensive function call results based on parameters.`
+  },
+  {
+    heading: 'Category 7: Security, Auth, Web Crypto & Modern JS (Q91 - Q105)',
+    content: `Questions covering Web Cryptography, JWT tokens, Web Security defenses, and modern ES2024+ features.`,
+    codeExample: `// Q91: What is JWT (JSON Web Token) structure?
+// Header.Payload.Signature (Base64URL encoded).
+
+// Q92: Where should JWT tokens be stored?
+// HttpOnly + SameSite=Strict cookies (Immune to XSS token theft & protected against CSRF).
+
+// Q93: What is Cross-Site Scripting (XSS)?
+// Injecting malicious scripts into web apps (Stored, Reflected, DOM-based).
+
+// Q94: What is Cross-Site Request Forgery (CSRF)?
+// Unauthorized requests sent from trusted user browser to web app using stored cookies.
+
+// Q95: What is Content Security Policy (CSP)?
+// HTTP header dictating trusted origins for scripts, styles, images, & connections.
+
+// Q96: What is Web Cryptography API (crypto.subtle)?
+// Native browser API for AES-GCM 256-bit encryption, RSA/ECDSA signing, & PBKDF2 hashing.
+
+// Q97: What is CORS (Cross-Origin Resource Sharing)?
+// HTTP-header mechanism allowing server to indicate origin browser should permit loading resources from.
+
+// Q98: What is Preflight Request (OPTIONS)?
+// Browser sending preliminary OPTIONS request before non-simple cross-origin requests.
+
+// Q99: What is OAuth 2.0 PKCE Flow?
+// Proof Key for Code Exchange for SPAs avoiding client secret exposure.
+
+// Q100: What is SameSite cookie attribute (Strict vs Lax vs None)?
+// Controls whether cookies are sent with cross-site requests.
+
+// Q101: What is Object.groupBy (ES2024)?
+const items = [{ cat: "A", val: 1 }, { cat: "A", val: 2 }, { cat: "B", val: 3 }];
+console.log(Object.groupBy(items, item => item.cat));
+
+// Q102: What is Promise.withResolvers() (ES2024)?
+const { promise, resolve, reject } = Promise.withResolvers();
+
+// Q103: What is Array.prototype.toSorted / toSpliced (ES2023)?
+// Non-mutating immutable array operations.
+
+// Q104: What is Trusted Types API?
+// Browser security feature locking down DOM sinks like innerHTML to typed objects.
+
+// Q105: What is Same-Origin Policy (SOP)?
+// Fundamental browser security mechanism restricting scripts on one origin from accessing data on another.`
   }
 ];
 
