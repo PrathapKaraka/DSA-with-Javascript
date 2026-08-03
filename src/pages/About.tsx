@@ -1,6 +1,6 @@
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
-import { MapPin, Briefcase, GraduationCap, Code, Database, Link as LinkIcon } from 'lucide-react';
+import { MapPin, Briefcase, GraduationCap, Code, Link as LinkIcon } from 'lucide-react';
 
 const About = () => {
   return (
@@ -84,41 +84,6 @@ const About = () => {
           </div>
         </section>
 
-        {/* Key Projects */}
-        <section className="mb-8">
-          <h2 className="text-xl font-semibold text-foreground mb-4 flex items-center gap-2">
-            <Database className="h-5 w-5 text-primary" />
-            Key Projects
-          </h2>
-          <div className="space-y-4">
-            <ProjectCard
-              title="Blockchain-based KYC System"
-              subtitle="Academic & Personal Project"
-              points={[
-                "Designed a Self-KYC and Financial Institution KYC sharing system.",
-                "Implemented backend using Node.js, MongoDB, and Hyperledger Fabric.",
-                "Used Firebase OTP for user authentication.",
-                "Focused on decentralized identity, consent-based data sharing, and smart contracts."
-              ]}
-            />
-            <ProjectCard
-              title="Sales Invoicing System"
-              points={[
-                "Built invoice logic with auto-increment and financial-year reset handling.",
-                "Managed offline-to-online invoice sequencing."
-              ]}
-            />
-            <ProjectCard
-              title="React Native Walkie-Talkie App"
-              subtitle="Concept Project"
-              points={[
-                "Planned an offline communication app using hotspot/Bluetooth.",
-                "Focused on user authentication, unique identification, and secure connections."
-              ]}
-            />
-          </div>
-        </section>
-
         {/* Education */}
         <section className="mb-8">
           <h2 className="text-xl font-semibold text-foreground mb-4 flex items-center gap-2">
@@ -162,20 +127,6 @@ function SkillCategory({ title, skills }: { title: string; skills: string }) {
     <div className="flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-3">
       <span className="font-medium text-foreground min-w-[140px]">{title}:</span>
       <span className="text-muted-foreground">{skills}</span>
-    </div>
-  );
-}
-
-function ProjectCard({ title, subtitle, points }: { title: string; subtitle?: string; points: string[] }) {
-  return (
-    <div className="border border-border rounded-lg p-4 bg-card">
-      <h3 className="text-lg font-semibold text-foreground">{title}</h3>
-      {subtitle && <p className="text-primary text-sm mb-2">{subtitle}</p>}
-      <ul className="list-disc list-inside space-y-1 text-muted-foreground">
-        {points.map((point, index) => (
-          <li key={index}>{point}</li>
-        ))}
-      </ul>
     </div>
   );
 }
